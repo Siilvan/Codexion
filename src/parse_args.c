@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 15:04:09 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/16 17:57:30 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/17 15:03:37 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,21 +14,24 @@
 
 int	init_settings(t_settings **settings, char *args[])
 {
-	*settings = malloc(sizeof(t_settings));
-	if (!*settings)
-		return (0);
-	(*settings)->noc = atoi(args[0]);
-	(*settings)->ttb = atoi(args[1]);
-	(*settings)->ttc = atoi(args[2]);
-	(*settings)->ttd = atoi(args[3]);
-	(*settings)->ttr = atoi(args[4]);
-	(*settings)->nocr = atoi(args[5]);
-	(*settings)->dc = atoi(args[6]);
+	t_settings	*s;
+
+	s = malloc(sizeof(t_settings));
+	if (!s)
+		return (1);
+	s->noc = atoi(args[0]);
+	s->ttb = atoi(args[1]);
+	s->ttc = atoi(args[2]);
+	s->ttd = atoi(args[3]);
+	s->ttr = atoi(args[4]);
+	s->nocr = atoi(args[5]);
+	s->dc = atoi(args[6]);
 	if (!strcmp("fifo", args[7]))
-		(*settings)->scheduler = FIFO;
+		s->scheduler = FIFO;
 	else
-		(*settings)->scheduler = EDF;
-	return (1);
+		s->scheduler = EDF;
+	*settings = s;
+	return (0);
 }
 
 t_err_type	check_number(char *str, int allow_zero)
@@ -84,6 +87,6 @@ void	parse_args(int argc, char *args[], t_settings **settings,
 		add_error(errs, PARSE, SCHEDULER, 8);
 	if (errs->count > 0)
 		return ;
-	if (!init_settings(settings, args + 1))
+	if (init_settings(settings, args + 1))
 		add_error(errs, PARSE, MALLOC, -1);
 }

@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/16 17:51:16 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/17 16:54:13 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,73 +21,115 @@
 # include <stdio.h>
 # include <string.h>
 
-# define COMPILE 1
-# define DEBUG 2
-# define REFACTOR 3
 # define MAX_ERRORS 10
 # define INT_MAX 2147483647
 # define MAX_CODERS 200
 
 typedef enum e_schedule
 {
+	EDF,
 	FIFO,
-	EDF
 }	t_schedule;
 
 typedef enum e_err_type
 {
 	FINE,
+	COND,
+	MUTEX,
+	THREAD,
 	MALLOC,
 	MAX_INT,
-	NOT_POSITIVE,
 	NON_INT,
-	MISSING_ARG,
+	TOO_MANY,
 	SCHEDULER,
-	TOO_MANY
+	MISSING_ARG,
+	NOT_POSITIVE,
 }	t_err_type;
 
 typedef enum e_location
 {
 	PARSE,
+	SETUP,
 	SIMULATION,
 }	t_location;
 
 typedef struct s_error
 {
-	t_err_type	type;
-	t_location	loc;
 	int			nbr;
+	t_location	loc;
+	t_err_type	type;
 }	t_error;
 
 typedef struct s_error_list
 {
-	t_error		list[MAX_ERRORS];
 	int			count;
+	t_error		list[MAX_ERRORS];
 }	t_errors;
 
 typedef struct s_settings
 {
+	int			dc;
 	int			noc;
 	int			ttb;
 	int			ttc;
 	int			ttd;
 	int			ttr;
 	int			nocr;
-	int			dc;
 	t_schedule	scheduler;
 }	t_settings;
 
+typedef struct s_order
+{
+	int		coder_id;
+	long	key;
+}	t_order;
+
+typedef struct s_dongle
+{
+	int				id;
+	int				taken;
+	int				count;
+	long			use_from;
+	t_order			orders[2];
+	t_sim_data		*data;
+	pthread_cond_t	cond;
+	pthread_mutex_t	lock;
+}	t_dongle;
+
 typedef struct s_coder
 {
-	int	id;
-	int	compile_count;
-	int	status;
+	int				id;
+	int				compile_count;
+	long			compile_start;
+	t_dongle		*l_dongle;
+	t_dongle		*r_dongle;
+	t_sim_data		*data;
+	pthread_mutex_t	lock;
 }	t_coder;
 
+typedef struct s_sim_data
+{
+	int				stop_sim;
+	int				lock_ready;
+	int				print_ready;
+	int				coders_ready;
+	int				dongles_ready;
+	long			sim_start;
+	t_coder			*coders;
+	t_dongle		*dongles;
+	t_settings		conf;
+	pthread_mutex_t	lock;
+	pthread_mutex_t	print_lock;
+}	t_sim_data;
+
+int		init_dongle(t_dongle *d, int id, t_sim_data *data);
+int		init_coder(t_coder *c, int id, t_sim_data *data);
+long	ms_now(void);
 void	parse_args(int argc, char *args[], t_settings **settings,
 			t_errors *errs);
+void	setup(t_settings *settings, t_errors *errs, t_sim_data *data);
+void	status_message(t_errors *errs, t_location loc);
 void	free_resources(void);
-int		status_message(t_errors *errs, t_location loc);
 void	clear_errors(t_errors *errs);
 void	add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
 
