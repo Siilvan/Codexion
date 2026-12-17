@@ -6,11 +6,26 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 13:30:14 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/17 16:47:11 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/17 17:52:21 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+int	check_init(int res, t_errors *errs)
+{
+	if (res == 0)
+		return (0);
+	else if (res == 1)
+		add_error(errs, SETUP, MALLOC, -1);
+	else if (res == 2)
+		add_error(errs, SETUP, MUTEX, -1);
+	else if (res == 3)
+		add_error(errs, SETUP, COND, -1);
+	else if (res == 4)
+		add_error(errs, SETUP, THREAD, -1);
+	return (1);
+}
 
 int	init_sim_data(t_settings *settings, t_sim_data *d)
 {
@@ -47,19 +62,4 @@ void	setup(t_settings *settings, t_errors *errs, t_sim_data *data)
 		data->dongles_ready++;
 		i++;
 	}
-}
-
-int	check_init(int res, t_errors *errs)
-{
-	if (res == 0)
-		return (0);
-	else if (res == 1)
-		add_error(errs, SETUP, MALLOC, -1);
-	else if (res == 2)
-		add_error(errs, SETUP, MUTEX, -1);
-	else if (res == 3)
-		add_error(errs, SETUP, COND, -1);
-	else if (res == 4)
-		add_error(errs, SETUP, THREAD, -1);
-	return (1);
 }

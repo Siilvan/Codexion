@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/17 16:54:13 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/17 17:52:00 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,10 @@
 # define MAX_ERRORS 10
 # define INT_MAX 2147483647
 # define MAX_CODERS 200
+
+typedef struct s_sim_data	t_sim_data;
+typedef struct s_dongle		t_dongle;
+typedef struct s_coder		t_coder;
 
 typedef enum e_schedule
 {
@@ -84,7 +88,7 @@ typedef struct s_order
 	long	key;
 }	t_order;
 
-typedef struct s_dongle
+struct s_dongle
 {
 	int				id;
 	int				taken;
@@ -94,9 +98,9 @@ typedef struct s_dongle
 	t_sim_data		*data;
 	pthread_cond_t	cond;
 	pthread_mutex_t	lock;
-}	t_dongle;
+};
 
-typedef struct s_coder
+struct s_coder
 {
 	int				id;
 	int				compile_count;
@@ -105,9 +109,9 @@ typedef struct s_coder
 	t_dongle		*r_dongle;
 	t_sim_data		*data;
 	pthread_mutex_t	lock;
-}	t_coder;
+};
 
-typedef struct s_sim_data
+struct s_sim_data
 {
 	int				stop_sim;
 	int				lock_ready;
@@ -120,7 +124,7 @@ typedef struct s_sim_data
 	t_settings		conf;
 	pthread_mutex_t	lock;
 	pthread_mutex_t	print_lock;
-}	t_sim_data;
+};
 
 int		init_dongle(t_dongle *d, int id, t_sim_data *data);
 int		init_coder(t_coder *c, int id, t_sim_data *data);
@@ -132,5 +136,11 @@ void	status_message(t_errors *errs, t_location loc);
 void	free_resources(void);
 void	clear_errors(t_errors *errs);
 void	add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
+
+//Heap functions
+
+int		heap_pop(t_dongle *d);
+int		heap_peek(t_dongle *d);
+int		heap_push(t_dongle *d, t_order new);
 
 #endif
