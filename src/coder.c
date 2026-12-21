@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 14:58:47 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 12:33:29 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:55:33 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,54 +23,19 @@ int	init_coder(t_coder *c, int id, t_sim_data *data)
 	return (0);
 }
 
-t_status	waiting(t_coder *c)
-{
-	t_status	status;
-	long		now;
-
-	while (1)
-	{
-		lock_unlock_dongles(c, 1);
-		now = ms_now();
-		status = try_dongles(c, now);
-		if (status == STOP || status == GOT)
-		{
-			lock_unlock_dongles(c, 0);
-			return (status);
-		}
-		pthread_mutex_unlock(&c->h_dongle->lock);
-		wait_dongle(c, now + 1);
-		pthread_mutex_unlock(&c->l_dongle->lock);
-	}
-}
-
 void	release_dongles(t_coder *c)
 {
-	long	now;
-
-	lock_unlock_dongles(c, 1);
-	now = ms_now();
 	pthread_mutex_lock(&c->lock);
 	c->compile_count++;
 	pthread_mutex_unlock(&c->lock);
-	c->l_dongle->taken = 0;
-	c->h_dongle->taken = 0;
-	c->l_dongle->use_from = now + c->data->conf.dc;
-	c->h_dongle->use_from = now + c->data->conf.dc;
-	pthread_cond_broadcast(&c->l_dongle->cond);
-	pthread_cond_broadcast(&c->h_dongle->cond);
-	lock_unlock_dongles(c, 0);
+	put_dongles(c);
 }
 
 void	coder_loop(t_coder *c)
 {
-	t_status	status;
-
-	while (!stop_check(c->data))
+	while (!stop_check(c->data) && !coder_done(c))
 	{
-		request_dongles(c);
-		status = waiting(c);
-		if (status == STOP)
+		if (acquire_dongles(c) == STOP)
 			return ;
 		log_message(c->data, c, "has taken a dongle", 0);
 		log_message(c->data, c, "has taken a dongle", 0);

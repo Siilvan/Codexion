@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 12:36:30 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 19:04:12 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,6 +109,7 @@ struct s_dongle
 	int				taken;
 	int				count;
 	long			use_from;
+	long			next_ticket;
 	t_order			orders[2];
 	t_sim_data		*data;
 	pthread_cond_t	cond;
@@ -136,6 +137,10 @@ struct s_sim_data
 	int				dongles_ready;
 	int				coders_started;
 	int				monitor_started;
+	int				ticket_nbr;
+	pthread_mutex_t	table_lock;
+	pthread_cond_t	table_cond;
+	int				table_ready;
 	long			sim_start;
 	t_coder			*coders;
 	t_dongle		*dongles;
@@ -145,9 +150,8 @@ struct s_sim_data
 	pthread_mutex_t	print_lock;
 };
 
-int			init_dongle(t_dongle *d, int id, t_sim_data *data);
-int			init_coder(t_coder *c, int id, t_sim_data *data);
-long		ms_now(void);
+// Stuff
+
 void		parse_args(int argc, char *args[], t_settings **settings,
 				t_errors *errs);
 void		setup(t_settings *settings, t_errors *errs, t_sim_data *data);
@@ -165,25 +169,32 @@ void		add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
 int			heap_pop(t_dongle *d);
 int			heap_peek(t_dongle *d);
 int			heap_push(t_dongle *d, t_order new);
+void		heap_remove(t_dongle *d, int id);
 
 // Helpers
 
 int			stop_check(t_sim_data *sim);
+long		ms_now(void);
 void		stop_set(t_sim_data *sim);
 void		log_message( t_sim_data *sim, t_coder *coder,
 				char *msg, int burnout);
 void		sleep_slices(t_sim_data *sim, long duration);
 
+// Dongle
+
+int			init_dongle(t_dongle *d, int id, t_sim_data *data);
+void		put_dongles(t_coder *c);
+
 // Coder
 
+int			init_coder(t_coder *c, int id, t_sim_data *data);
 void		*coder_wrapper(void *arg);
 
 // Coder Utils
 
-void		request_dongles(t_coder *c);
-void		wait_dongle(t_coder *c, long time);
-void		lock_unlock_dongles(t_coder *c, int lock);
-t_status	try_dongles(t_coder *c, long now);
+int			coder_done(t_coder *c);
+long		get_key(t_coder *c);
+void		wait_table(t_sim_data *sim, long time);
 
 // Monitor
 
@@ -195,4 +206,7 @@ void		*monitor_wrapper(void *arg);
 int			start_threads(t_sim_data *sim, t_errors *errs);
 void		join_threads(t_sim_data *sim);
 
+// Arbiter
+
+t_status	acquire_dongles(t_coder *c);
 #endif

@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 13:30:14 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 12:22:31 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:51:39 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,23 @@ int	check_init(int res, t_errors *errs)
 	return (1);
 }
 
+static int	init_table(t_sim_data *d)
+{
+	if (pthread_mutex_init(&d->table_lock, NULL) != 0)
+		return (2);
+	if (pthread_cond_init(&d->table_cond, NULL) != 0)
+	{
+		pthread_mutex_destroy(&d->table_lock);
+		return (3);
+	}
+	d->table_ready = 1;
+	return (0);
+}
+
 int	init_sim_data(t_settings *settings, t_sim_data *d)
 {
+	int	res;
+
 	memset(d, 0, sizeof(t_sim_data));
 	d->conf = *settings;
 	d->coders = malloc(sizeof(t_coder) * settings->noc);
@@ -41,6 +56,9 @@ int	init_sim_data(t_settings *settings, t_sim_data *d)
 	if (pthread_mutex_init(&d->print_lock, NULL) != 0)
 		return (2);
 	d->print_ready = 1;
+	res = init_table(d);
+	if (res != 0)
+		return (res);
 	d->sim_start = ms_now();
 	return (0);
 }

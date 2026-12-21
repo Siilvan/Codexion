@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/18 09:50:36 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 12:36:32 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:51:47 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,11 @@
 t_coder_status	check_coder(t_sim_data *sim, t_coder *coder)
 {
 	pthread_mutex_lock(&coder->lock);
+	if (coder->compile_count >= sim->conf.nocr)
+	{
+		pthread_mutex_unlock(&coder->lock);
+		return (DONE);
+	}
 	if (ms_now() - coder->compile_start >= sim->conf.ttb)
 	{
 		pthread_mutex_unlock(&coder->lock);
@@ -22,28 +27,16 @@ t_coder_status	check_coder(t_sim_data *sim, t_coder *coder)
 		log_message(sim, coder, "burned out", 1);
 		return (BURNT);
 	}
-	if (coder->compile_count >= sim->conf.nocr)
-	{
-		pthread_mutex_unlock(&coder->lock);
-		return (DONE);
-	}
 	pthread_mutex_unlock(&coder->lock);
 	return (NOTHING);
 }
 
 int	wake_coders(t_sim_data *sim)
 {
-	int		i;
-
-	i = 0;
 	stop_set(sim);
-	while (i < sim->conf.noc)
-	{
-		pthread_mutex_lock(&sim->dongles[i].lock);
-		pthread_cond_broadcast(&sim->dongles[i].cond);
-		pthread_mutex_unlock(&sim->dongles[i].lock);
-		i++;
-	}
+	pthread_mutex_lock(&sim->table_lock);
+	pthread_cond_broadcast(&sim->table_cond);
+	pthread_mutex_unlock(&sim->table_lock);
 	return (0);
 }
 

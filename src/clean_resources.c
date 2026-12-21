@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/21 12:06:47 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 12:45:34 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:06:45 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,4 +47,9 @@ void	free_resources(t_sim_data *sim)
 		pthread_mutex_destroy(&sim->lock);
 	if (sim->print_ready)
 		pthread_mutex_destroy(&sim->print_lock);
+	if (sim->table_ready)
+	{
+		pthread_cond_destroy(&sim->table_cond);
+		pthread_mutex_destroy(&sim->table_lock);
+	}
 }
