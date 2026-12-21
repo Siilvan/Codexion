@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   sim_data.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
+/*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 13:30:14 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/18 15:18:15 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 12:22:31 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,26 +45,6 @@ int	init_sim_data(t_settings *settings, t_sim_data *d)
 	return (0);
 }
 
-void	setup(t_settings *settings, t_errors *errs, t_sim_data *data)
-{
-	int	i;
-
-	if (check_init(init_sim_data(settings, data), errs))
-		return ;
-	i = 0;
-	while (i < settings->noc)
-	{
-		if (check_init(init_coder(&data->coders[i], i, data), errs))
-			return ;
-		data->coders_ready++;
-		if (check_init(init_dongle(&data->dongles[i], i, data), errs))
-			return ;
-		data->dongles_ready++;
-		i++;
-	}
-	wire_dongles(data);
-}
-
 void	wire_dongles(t_sim_data *data)
 {
 	int	i;
@@ -84,4 +64,24 @@ void	wire_dongles(t_sim_data *data)
 		}
 		i++;
 	}
+}
+
+void	setup(t_settings *settings, t_errors *errs, t_sim_data *data)
+{
+	int	i;
+
+	if (check_init(init_sim_data(settings, data), errs))
+		return ;
+	i = 0;
+	while (i < settings->noc)
+	{
+		if (check_init(init_coder(&data->coders[i], i, data), errs))
+			return ;
+		data->coders_ready++;
+		if (check_init(init_dongle(&data->dongles[i], i, data), errs))
+			return ;
+		data->dongles_ready++;
+		i++;
+	}
+	wire_dongles(data);
 }

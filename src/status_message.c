@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/16 14:10:40 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/17 16:45:37 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 10:56:26 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ char	*get_location(t_location loc)
 		return ("simulation");
 	else if (loc == SETUP)
 		return ("setup");
+	else if (loc == THREAD_CREATE)
+		return ("thread crearion");
 	else
 		return ("");
 }

@@ -3,17 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   monitor.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
+/*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/18 09:50:36 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 10:32:00 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 12:36:32 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
 t_coder_status	check_coder(t_sim_data *sim, t_coder *coder)
-{	
+{
 	pthread_mutex_lock(&coder->lock);
 	if (ms_now() - coder->compile_start >= sim->conf.ttb)
 	{

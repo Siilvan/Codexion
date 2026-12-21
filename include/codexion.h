@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
+/*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 10:41:31 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 12:36:30 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,6 @@ typedef enum e_coder_status
 	NOTHING,
 }	t_coder_status;
 
-
 typedef enum e_err_type
 {
 	FINE,
@@ -70,6 +69,7 @@ typedef enum e_location
 	PARSE,
 	SETUP,
 	SIMULATION,
+	THREAD_CREATE,
 }	t_location;
 
 typedef struct s_error
@@ -122,6 +122,7 @@ struct s_coder
 	long			compile_start;
 	t_dongle		*l_dongle;
 	t_dongle		*h_dongle;
+	pthread_t		thread;
 	t_sim_data		*data;
 	pthread_mutex_t	lock;
 };
@@ -133,9 +134,12 @@ struct s_sim_data
 	int				print_ready;
 	int				coders_ready;
 	int				dongles_ready;
+	int				coders_started;
+	int				monitor_started;
 	long			sim_start;
 	t_coder			*coders;
 	t_dongle		*dongles;
+	pthread_t		monitor;
 	t_settings		conf;
 	pthread_mutex_t	lock;
 	pthread_mutex_t	print_lock;
@@ -148,7 +152,11 @@ void		parse_args(int argc, char *args[], t_settings **settings,
 				t_errors *errs);
 void		setup(t_settings *settings, t_errors *errs, t_sim_data *data);
 void		status_message(t_errors *errs, t_location loc);
-void		free_resources(void);
+void		free_resources(t_sim_data *sim);
+
+// Error Utils
+
+int			check_clear(t_errors *errs, t_location loc);
 void		clear_errors(t_errors *errs);
 void		add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
 
@@ -168,7 +176,7 @@ void		sleep_slices(t_sim_data *sim, long duration);
 
 // Coder
 
-void	*coder_wrapper(void *arg);
+void		*coder_wrapper(void *arg);
 
 // Coder Utils
 
@@ -176,5 +184,15 @@ void		request_dongles(t_coder *c);
 void		wait_dongle(t_coder *c, long time);
 void		lock_unlock_dongles(t_coder *c, int lock);
 t_status	try_dongles(t_coder *c, long now);
+
+// Monitor
+
+int			wake_coders(t_sim_data *sim);
+void		*monitor_wrapper(void *arg);
+
+// Threads
+
+int			start_threads(t_sim_data *sim, t_errors *errs);
+void		join_threads(t_sim_data *sim);
 
 #endif
