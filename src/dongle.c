@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 15:14:06 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 18:02:50 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 19:10:09 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,26 +17,9 @@ int	init_dongle(t_dongle *d, int id, t_sim_data *data)
 	d->id = id;
 	d->taken = 0;
 	d->count = 0;
-	d->next_ticket = 0;
 	d->use_from = data->sim_start;
 	d->data = data;
-	if (pthread_cond_init(&d->cond, NULL) != 0)
-		return (3);
-	if (pthread_mutex_init(&d->lock, NULL) != 0)
-	{
-		pthread_cond_destroy(&d->cond);
-		return (2);
-	}
 	return (0);
-}
-
-void	release_dongle(t_dongle *d, long cooldown)
-{
-	pthread_mutex_lock(&d->lock);
-	d->taken = 0;
-	d->use_from = ms_now() + cooldown;
-	pthread_cond_broadcast(&d->cond);
-	pthread_mutex_unlock(&d->lock);
 }
 
 void	heap_remove(t_dongle *d, int id)

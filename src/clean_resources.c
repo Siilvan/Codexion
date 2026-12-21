@@ -6,25 +6,11 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/21 12:06:47 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 18:06:45 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 19:10:17 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-
-void	clean_dongles(t_sim_data *sim)
-{
-	int	i;
-
-	i = 0;
-	while (i < sim->dongles_ready)
-	{
-		pthread_cond_destroy(&sim->dongles[i].cond);
-		pthread_mutex_destroy(&sim->dongles[i].lock);
-		i++;
-	}
-	free(sim->dongles);
-}
 
 void	clean_coders(t_sim_data *sim)
 {
@@ -41,7 +27,7 @@ void	clean_coders(t_sim_data *sim)
 
 void	free_resources(t_sim_data *sim)
 {
-	clean_dongles(sim);
+	free(sim->dongles);
 	clean_coders(sim);
 	if (sim->lock_ready)
 		pthread_mutex_destroy(&sim->lock);
