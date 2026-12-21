@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/17 17:52:00 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/21 10:41:31 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,21 @@ typedef enum e_schedule
 	EDF,
 	FIFO,
 }	t_schedule;
+
+typedef enum e_status
+{
+	GOT,
+	STOP,
+	BLOCKED,
+}	t_status;
+
+typedef enum e_coder_status
+{
+	DONE,
+	BURNT,
+	NOTHING,
+}	t_coder_status;
+
 
 typedef enum e_err_type
 {
@@ -106,7 +121,7 @@ struct s_coder
 	int				compile_count;
 	long			compile_start;
 	t_dongle		*l_dongle;
-	t_dongle		*r_dongle;
+	t_dongle		*h_dongle;
 	t_sim_data		*data;
 	pthread_mutex_t	lock;
 };
@@ -126,21 +141,40 @@ struct s_sim_data
 	pthread_mutex_t	print_lock;
 };
 
-int		init_dongle(t_dongle *d, int id, t_sim_data *data);
-int		init_coder(t_coder *c, int id, t_sim_data *data);
-long	ms_now(void);
-void	parse_args(int argc, char *args[], t_settings **settings,
-			t_errors *errs);
-void	setup(t_settings *settings, t_errors *errs, t_sim_data *data);
-void	status_message(t_errors *errs, t_location loc);
-void	free_resources(void);
-void	clear_errors(t_errors *errs);
-void	add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
+int			init_dongle(t_dongle *d, int id, t_sim_data *data);
+int			init_coder(t_coder *c, int id, t_sim_data *data);
+long		ms_now(void);
+void		parse_args(int argc, char *args[], t_settings **settings,
+				t_errors *errs);
+void		setup(t_settings *settings, t_errors *errs, t_sim_data *data);
+void		status_message(t_errors *errs, t_location loc);
+void		free_resources(void);
+void		clear_errors(t_errors *errs);
+void		add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
 
-//Heap functions
+// Heap functions
 
-int		heap_pop(t_dongle *d);
-int		heap_peek(t_dongle *d);
-int		heap_push(t_dongle *d, t_order new);
+int			heap_pop(t_dongle *d);
+int			heap_peek(t_dongle *d);
+int			heap_push(t_dongle *d, t_order new);
+
+// Helpers
+
+int			stop_check(t_sim_data *sim);
+void		stop_set(t_sim_data *sim);
+void		log_message( t_sim_data *sim, t_coder *coder,
+				char *msg, int burnout);
+void		sleep_slices(t_sim_data *sim, long duration);
+
+// Coder
+
+void	*coder_wrapper(void *arg);
+
+// Coder Utils
+
+void		request_dongles(t_coder *c);
+void		wait_dongle(t_coder *c, long time);
+void		lock_unlock_dongles(t_coder *c, int lock);
+t_status	try_dongles(t_coder *c, long now);
 
 #endif

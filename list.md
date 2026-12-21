@@ -196,3 +196,14 @@ Free only after joining, so no thread is still using the memory.
 4. Choose the waiting mechanism (section 8).
 5. Write validation, then startup and shutdown, then the coder loop, then the monitor.
 6. Test: one coder, two coders, odd counts, tight timings, both schedulers, a run that must finish, and a run that must burn out. Then check for leaks and use a thread sanitizer (`-fsanitize=thread`) for races.
+
+a
+
+5. Then the core: the acquire function
+
+This is the hardest piece, so don't start it until 1 to 4 exist. Build it in this order:
+
+Compute the key (fifo or edf) and push into both heaps.
+Write the check as its own function, "can I take both right now?", which assumes both locks are held.
+Write the wait loop around it.
+Write the release function.

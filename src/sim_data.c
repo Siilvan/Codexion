@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 13:30:14 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/17 17:52:21 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/18 15:18:15 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,28 @@ void	setup(t_settings *settings, t_errors *errs, t_sim_data *data)
 		if (check_init(init_dongle(&data->dongles[i], i, data), errs))
 			return ;
 		data->dongles_ready++;
+		i++;
+	}
+	wire_dongles(data);
+}
+
+void	wire_dongles(t_sim_data *data)
+{
+	int	i;
+
+	i = 0;
+	while (i < data->conf.noc)
+	{
+		if (i == data->conf.noc - 1)
+		{
+			data->coders[i].l_dongle = &data->dongles[0];
+			data->coders[i].h_dongle = &data->dongles[i];
+		}
+		else
+		{
+			data->coders[i].l_dongle = &data->dongles[i];
+			data->coders[i].h_dongle = &data->dongles[i + 1];
+		}
 		i++;
 	}
 }
