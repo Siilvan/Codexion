@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 19:06:12 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 15:19:09 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,11 +109,8 @@ struct s_dongle
 	int				taken;
 	int				count;
 	long			use_from;
-	long			next_ticket;
 	t_order			orders[2];
 	t_sim_data		*data;
-	pthread_cond_t	cond;
-	pthread_mutex_t	lock;
 };
 
 struct s_coder
@@ -121,6 +118,7 @@ struct s_coder
 	int				id;
 	int				compile_count;
 	long			compile_start;
+	long			not_before;
 	t_dongle		*l_dongle;
 	t_dongle		*h_dongle;
 	pthread_t		thread;
@@ -194,7 +192,9 @@ void		*coder_wrapper(void *arg);
 
 int			coder_done(t_coder *c);
 long		get_key(t_coder *c);
+long		start_delay(t_coder *c);
 void		wait_table(t_sim_data *sim, long time);
+void		take_dongles(t_coder *c, long now);
 
 // Monitor
 

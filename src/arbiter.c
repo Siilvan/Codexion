@@ -6,11 +6,27 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/21 18:02:35 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 18:55:39 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 15:14:27 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+static int	front(t_coder *c, t_dongle *d, long now)
+{
+	int	i;
+	int	id;
+
+	i = 0;
+	while (i < d->count)
+	{
+		id = d->orders[i].coder_id;
+		if (now >= c->data->coders[id].not_before)
+			return (id);
+		i++;
+	}
+	return (-1);
+}
 
 static int	dongle_ready(t_dongle *d, long now)
 {
@@ -23,34 +39,25 @@ static int	outranked(t_coder *c, t_dongle *d, long now)
 	t_coder		*h;
 	t_dongle	*other;
 
-	head = heap_peek(d);
+	head = front(c, d, now);
 	if (head < 0 || head == c->id)
 		return (0);
 	h = &c->data->coders[head];
 	other = h->l_dongle;
 	if (other == d)
 		other = h->h_dongle;
-	return (dongle_ready(other, now) && heap_peek(other) == head);
+	return (dongle_ready(other, now) && front(c, other, now) == head);
 }
 
 static int	can_start(t_coder *c, long now)
 {
+	if (now < c->not_before)
+		return (0);
 	if (!dongle_ready(c->l_dongle, now) || !dongle_ready(c->h_dongle, now))
 		return (0);
 	if (outranked(c, c->l_dongle, now) || outranked(c, c->h_dongle, now))
 		return (0);
 	return (1);
-}
-
-static void	take_dongles(t_coder *c, long now)
-{
-	heap_remove(c->l_dongle, c->id);
-	heap_remove(c->h_dongle, c->id);
-	c->l_dongle->taken = 1;
-	c->h_dongle->taken = 1;
-	pthread_mutex_lock(&c->lock);
-	c->compile_start = now;
-	pthread_mutex_unlock(&c->lock);
 }
 
 t_status	acquire_dongles(t_coder *c)

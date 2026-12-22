@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/21 10:39:14 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 12:19:09 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 11:24:26 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,8 @@ static void	set_start_times(t_sim_data *sim)
 	while (i < sim->conf.noc)
 	{
 		sim->coders[i].compile_start = sim->sim_start;
+		sim->coders[i].not_before = sim->sim_start
+			+ start_delay(&sim->coders[i]);
 		i++;
 	}
 }

@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 14:58:47 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/21 18:55:33 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 10:44:41 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,9 @@
 
 int	init_coder(t_coder *c, int id, t_sim_data *data)
 {
+	memset(c, 0, sizeof(t_coder));
 	c->id = id;
 	c->compile_start = data->sim_start;
-	c->compile_count = 0;
 	c->data = data;
 	if (pthread_mutex_init(&c->lock, NULL) != 0)
 		return (2);
