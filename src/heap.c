@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heap.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgroenve <sgroenve@student.42.fr>          +#+  +:+       +#+        */
+/*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 17:02:03 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/17 17:34:59 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 15:20:40 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,13 +45,6 @@ int	heap_push(t_dongle *d, t_order new)
 	}
 	d->count++;
 	return (0);
-}
-
-int	heap_peek(t_dongle *d)
-{
-	if (d->count <= 0)
-		return (-1);
-	return (d->orders[0].coder_id);
 }
 
 int	heap_pop(t_dongle *d)

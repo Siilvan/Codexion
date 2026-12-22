@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 14:34:15 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/22 15:19:09 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 15:21:42 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,6 @@ typedef enum e_status
 {
 	GOT,
 	STOP,
-	BLOCKED,
 }	t_status;
 
 typedef enum e_coder_status
@@ -68,7 +67,6 @@ typedef enum e_location
 {
 	PARSE,
 	SETUP,
-	SIMULATION,
 	THREAD_CREATE,
 }	t_location;
 
@@ -132,20 +130,19 @@ struct s_sim_data
 	int				lock_ready;
 	int				print_ready;
 	int				coders_ready;
-	int				dongles_ready;
 	int				coders_started;
 	int				monitor_started;
 	int				ticket_nbr;
-	pthread_mutex_t	table_lock;
-	pthread_cond_t	table_cond;
 	int				table_ready;
 	long			sim_start;
 	t_coder			*coders;
 	t_dongle		*dongles;
 	pthread_t		monitor;
 	t_settings		conf;
+	pthread_cond_t	table_cond;
 	pthread_mutex_t	lock;
 	pthread_mutex_t	print_lock;
+	pthread_mutex_t	table_lock;
 };
 
 // Stuff
@@ -165,7 +162,6 @@ void		add_error(t_errors *errs, t_location loc, t_err_type type, int nbr);
 // Heap functions
 
 int			heap_pop(t_dongle *d);
-int			heap_peek(t_dongle *d);
 int			heap_push(t_dongle *d, t_order new);
 void		heap_remove(t_dongle *d, int id);
 

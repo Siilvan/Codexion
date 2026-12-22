@@ -6,7 +6,7 @@
 /*   By: sgroenve <sgroenve@student.codam.nl>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/17 13:30:14 by sgroenve          #+#    #+#             */
-/*   Updated: 2026/12/22 15:19:17 by sgroenve         ###   ########.fr       */
+/*   Updated: 2026/12/22 15:22:50 by sgroenve         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,8 +22,6 @@ int	check_init(int res, t_errors *errs)
 		add_error(errs, SETUP, MUTEX, -1);
 	else if (res == 3)
 		add_error(errs, SETUP, COND, -1);
-	else if (res == 4)
-		add_error(errs, SETUP, THREAD, -1);
 	return (1);
 }
 
@@ -98,7 +96,6 @@ void	setup(t_settings *settings, t_errors *errs, t_sim_data *data)
 		data->coders_ready++;
 		if (check_init(init_dongle(&data->dongles[i], i, data), errs))
 			return ;
-		data->dongles_ready++;
 		i++;
 	}
 	wire_dongles(data);
